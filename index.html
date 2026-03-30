@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {
+            font-family: Arial;
+        }
+        .slider-container {
+            position: relative;
+            width: 450px;
+            height: 30px;
+        }
+        .track {
+            position: absolute;
+            width: 100%;
+            height: 6px;
+            top: 12px;
+        }
+        .handle {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            top: 5px;
+            z-index: 10;
+            transform: translateX(-50%);
+        }
+    </style>
+</head>
+<body id="c">
+<script>
+    const sliders = [
+        {
+            name: 'Плавающий',
+            initial: 60,
+            filledColor: '#00c853',
+            unfilledColor: '#ffcccc',
+            handleColor: '#00a540'
+        },
+        {
+            name: 'По точкам',
+            initial: 60,
+            filledColor: '#2196f3',
+            unfilledColor: '#bbdefb',
+            handleColor: '#1565c0',
+            steps: true
+        }
+    ];
+
+    sliders.forEach(config => {
+        config.min = 0, config.max = 100;
+        
+        const w = document.createElement('div');
+        w.style.marginBottom = '50px';
+        
+        const l = document.createElement('div');
+        l.style.color = '#666';
+        l.textContent = config.name;
+        w.append(l);
+        
+        const v = document.createElement('div');
+        v.style.color = config.handleColor;
+        v.style.marginBottom = '10px';
+        v.textContent = config.initial;
+        w.append(v);
+        
+        const s = document.createElement('div');
+        s.className = 'slider-container';
+        
+        const tb = document.createElement('div');
+        tb.className = 'track';
+        tb.style.backgroundColor = config.unfilledColor;
+        s.append(tb);
+        
+        const tf = document.createElement('div');
+        tf.className = 'track';
+        tf.style.backgroundColor = config.filledColor;
+        s.append(tf);
+        
+        if (config.steps) {
+            for (let i = 0; i <= 10; i++) {
+                const st = document.createElement('div');
+                st.style.cssText = 'position:absolute;width:2px;height:10px;background:' + config.filledColor + ';left:' + (i * 10) + '%;top:10px;transform:translateX(-50%)';
+                s.append(st);
+            }
+        }
+        
+        const h = document.createElement('div');
+        h.className = 'handle';
+        h.style.backgroundColor = config.handleColor;
+        s.append(h);
+        
+        w.append(s);
+        c.append(w);
+        
+        let a = false;
+        const move = (e) => {
+            if (!a) return;
+            const r = s.getBoundingClientRect();
+            let p = ((e.clientX - r.left) / r.width) * 100;
+            p = Math.max(0, Math.min(p, 100));
+            if (config.steps) p = Math.round(p / 10) * 10;
+            v.textContent = Math.round((p / 100) * (config.max - config.min) + config.min);
+            h.style.left = tf.style.width = p + '%';
+        };
+        
+        h.addEventListener('mousedown', () => a = true);
+        document.addEventListener('mousemove', move);
+        document.addEventListener('mouseup', () => a = false);
+        s.addEventListener('click', (e) => { a = true; move(e); a = false; });
+        
+        const p = ((config.initial - config.min) / (config.max - config.min)) * 100;
+        h.style.left = tf.style.width = p + '%';
+    });
+</script>
